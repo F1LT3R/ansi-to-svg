@@ -134,7 +134,7 @@ Logging the result to console would show:
 
 ## iTerm2 Color Support
 
-Using: [./fixtures/base16-flat-dark-f1lt3r-256.itermcolors](./fxitures/base16-flat-dark-f1lt3r-256.itermcolors)
+Using: [./fixtures/base16-flat-dark-f1lt3r-256.itermcolors](./fixtures/base16-flat-dark-f1lt3r-256.itermcolors)
 
 ```js
 const ansiText = chalk`Your {red $wish}\n is {bgYellow.cyan my} command.`
