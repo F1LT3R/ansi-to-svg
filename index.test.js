@@ -141,3 +141,10 @@ test('Colored Strikethrough with Underline', t => {
 	// Open
 	// open(outputFile)
 })
+
+test('Combined SGR attributes and repeated spaces', t => {
+	const result = ansiToSVG('\u001B[32;1m  A   B\u001B[0m')
+	t.is(result, ansiToSVG('\u001B[32m\u001B[1m  A   B\u001B[0m'))
+	t.regex(result, /<text x="0" [^>]*xml:space="preserve"[^>]*>  A   B<\/text>/)
+	t.regex(result, /font-weight="bold"/)
+})

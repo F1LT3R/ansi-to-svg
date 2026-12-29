@@ -121,12 +121,18 @@ const handler = (ansi, opts) => {
 			return
 		}
 
-		const x = offsetLeft + (adjustXforWhitespace(value, position.x) * font.width)
+		const preserveSpace = /\S {2,}\S/.test(value)
+		const column = preserveSpace ? position.x : adjustXforWhitespace(value, position.x)
+		const x = offsetLeft + (column * font.width)
 		const y = offsetTop + (position.y + (font.lineHeight * position.y))
 		const w = font.width * value.length
 
 		const fontStyle = {}
 		const attrs = []
+
+		if (preserveSpace) {
+			attrs.push('xml:space="preserve"')
+		}
 
 		if (style.bold) {
 			attrs.push(`font-weight="bold"`)
@@ -233,4 +239,16 @@ const SVG = {
 	}
 }
 
-module.exports = ansiTo.plugin(SVG)
+const render = ansiTo.plugin(SVG)
+
+// The parser expects one attribute per SGR sequence. Extended colors use
+// semicolons for their own parameters, so leave those groups intact.
+const expandAttributes = (sequence, attributes) => {
+	const codes = attributes.split(';')
+	if (codes.some(code => code === '38' || code === '48' || code === '58')) {
+		return sequence
+	}
+	return codes.map(code => `\u001B[${code}m`).join('')
+}
+
+module.exports = (ansi, opts) => render(ansi.replace(/\u001B\[(\d+(?:;\d+)+)m/g, expandAttributes), opts)
